@@ -172,7 +172,7 @@ To forecast stock market returns in the future, I tested different Autoregresive
 ![](ARIMA%20GDP%20and%20VIX%20no%20harmonic.png)
 
 
-Below is the visualisation of the forecasts, with the 80% Confidence Interval (CI) in the dark blue area and the 95% CI in the light blue area. Notice that the Bitcoin forecast area is larger due to the smaller sample size. Note also that I used the model that fitted best with the technology stocks. If I had used models specific to each sector I could have found more confident estimates.
+Below is the visualisation of the forecasts, with the 80% Confidence Interval (CI) in the dark blue area and the 95% CI in the light blue area. Notice that the Bitcoin forecast area is larger due to the smaller sample size. Note also that I used the model that fitted best with the technology stocks.
 
 ![](combined_forecasts.png)
 
