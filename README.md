@@ -132,7 +132,7 @@ We can interpret results with the following:
 To check for the model's reliability and multicollinearity, I ran some tests in R. To check for the model's reliability, I used the stepwise() function, which gave me the best variables to use. I ran this experiment on technology stocks and assumed the same model for all other sectors:
 
   ```{r stepwise}
-  stepwise_model <- step(lm(avg_technology ~ log(gdp_growth_rate) + interest_rate_us + cpi + 
+  stepwise_model <- step(lm(avg_technology ~ gdp_growth_rate + interest_rate_us + cpi + 
                           euro_dollar + avg_vix_close + avg_gold_us_price, 
                           data = Data_Quarterly_MT), direction = "both")
   summary(stepwise_model)
