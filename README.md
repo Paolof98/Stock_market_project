@@ -145,7 +145,7 @@ To check for multicollinearity, I used the vif() function:
   vif(stepwise_model)
   ```
 
-which gave me values of less than 5 for all variables, signifying no important multicollinearity between them. I compared different models from their error terms and AIC values to determine which one fit the data better:
+which gave me values of less than 5 for all variables, signifying no important multicollinearity between them. I also compared different models from their error terms and AIC values to determine which one fit the data better.
 
   ```{r comparisons}
   # Extract R-squared and Adjusted R-squared: simple vs stepwise
