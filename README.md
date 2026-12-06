@@ -11,8 +11,8 @@ The objective was to analyse stock market data to assess how it relates to econo
 
 For more information you can access my code in this repository:
 
-* [Python code](https://github.com/Paolof98/Stock_market_project/blob/main/Python%20code)
-* [SQL code](https://github.com/Paolof98/Stock_market_project/blob/main/SQL%20code)
+* [Python code](https://github.com/Paolof98/Stock_market_project/blob/main/Python%20code): data collection with APIs
+* [SQL code](https://github.com/Paolof98/Stock_market_project/blob/main/SQL%20code): data cleaning
 * [R code part 1](https://github.com/Paolof98/Stock_market_project/blob/main/R%20code%20part%201): load in library and data, regression models, time frames
 * [R code part 2](https://github.com/Paolof98/Stock_market_project/blob/main/R%20code%20part%202): ARIMA, glmnet and random forest models 
 * [R code part 3](https://github.com/Paolof98/Stock_market_project/blob/main/R%20code%20part%203): ARIMA and random forest comparisons
