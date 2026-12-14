@@ -356,12 +356,15 @@ set.seed(123)
 
 
 ## 2) split into train and test
-train_index <- sample(1:nrow(Data_Quarterly_MT), 0.8 * nrow(Data_Quarterly_MT))
+n <- nrow(Data_Quarterly_MT)
+
+train_index <- 1:floor(0.8 * n)
+
 train_data <- Data_Quarterly_MT[train_index, ]
-test_data  <- Data_Quarterly_MT[-train_index, ]
+test_data <- Data_Quarterly_MT[-train_index, ]
 
 train_data <- as.data.frame(train_data)
-test_data  <- as.data.frame(test_data)
+test_data <- as.data.frame(test_data)
 
 ### Remove "quarter_date" from train_data and test_data
 train_data <- train_data[, !colnames(train_data) %in% "quarter_date"]
