@@ -69,148 +69,377 @@ ts_QuarterlyMT <- ts(Data_Quarterly_MT[, 2:19], start = c(1999, 1), frequency = 
 
 # PART 2: Regression Analysis
 
-# Stock market returns = B0 + B1(GDPgrowth) + B2(IRs) + B3(Inflation) + B4(ER). Quarterly data
+Data_Quarterly_MT <- Data_Quarterly_MT %>%
+  mutate(
+    tech_return = (avg_technology / lag(avg_technology) - 1) * 100,
+    inflation = cpi,
+    inflation_change = inflation - lag(inflation),
+    ir_change = interest_rate_us - lag(interest_rate_us),
+    er_change = (euro_dollar / lag(euro_dollar) - 1) * 100
+  )
 
-## Tech
-Techreg.lm <- lm(formula = avg_technology ~ gdp_growth_rate + interest_rate_us + cpi + euro_dollar, data = Data_Quarterly_MT)
+
+
+
+
+Data_Quarterly_MT <- Data_Quarterly_MT %>%
+  mutate(
+    inflation_yoy = cpi,
+
+    tech_return = (avg_technology /
+                   lag(avg_technology) - 1) * 100,
+
+    tech_log_price = log(avg_technology),
+
+    tech_log_return = 100 * (
+      log(avg_technology) -
+      lag(log(avg_technology))
+    ),
+
+    inflation_change = inflation_yoy -
+                       lag(inflation_yoy),
+
+    ir_change = interest_rate_us -
+                lag(interest_rate_us),
+
+    er_change = (euro_dollar /
+                 lag(euro_dollar) - 1) * 100
+  )
+
+
+
+
+
+# 4 REGRESSION SPECIFICATIONS
+
+## 1
+Techreg.lm <- lm(
+  avg_technology ~ gdp_growth_rate +
+    interest_rate_us + inflation_yoy + euro_dollar,
+  data = Data_Quarterly_MT
+)
 
 summary(Techreg.lm)
 
+
+
+## 2
+Techreg_returns1.lm <- lm(
+  tech_return ~ gdp_growth_rate +
+    interest_rate_us + inflation_yoy + euro_dollar,
+  data = Data_Quarterly_MT
+)
+
+summary(Techreg_returns1.lm)
+
+
+
+## 3
+Techreg_returns2.lm <- lm(
+  tech_return ~ gdp_growth_rate +
+    ir_change + inflation_yoy + er_change,
+  data = Data_Quarterly_MT
+)
+
+summary(Techreg_returns2.lm)
+
+
+
+
+
+
+
+## 4
+Techreg_returns3.lm <- lm(
+  tech_return ~ gdp_growth_rate +
+    ir_change + inflation_change + er_change,
+  data = Data_Quarterly_MT
+)
+
+summary(Techreg_returns3.lm)
+
+
+
+Techreg_returns5.lm <- lm(
+  tech_return ~ gdp_growth_rate +
+    interest_rate_us + inflation_yoy + er_change,
+  data = Data_Quarterly_MT
+)
+
+summary(Techreg_returns5.lm)
+
+
+# Best one: model 3
+
+
+
+
+
+
+
+
+variables <- c(
+  "avg_technology",
+  "tech_return",
+  "gdp_growth_rate",
+  "interest_rate_us",
+  "ir_change",
+  "inflation_yoy",
+  "inflation_change",
+  "euro_dollar",
+  "er_change"
+)
+
+stationarity_results <- data.frame(
+  Variable = variables,
+  ADF = sapply(variables, function(v) {
+    adf.test(na.omit(Data_Quarterly_MT[[v]]))$p.value
+  }),
+  KPSS_Level = sapply(variables, function(v) {
+    kpss.test(
+      na.omit(Data_Quarterly_MT[[v]]),
+      null = "Level"
+    )$p.value
+  }),
+  KPSS_Trend = sapply(variables, function(v) {
+    kpss.test(
+      na.omit(Data_Quarterly_MT[[v]]),
+      null = "Trend"
+    )$p.value
+  }),
+  row.names = NULL
+)
+
+print(stationarity_results)
+
+
+
+AIC(
+  Techreg_returns1.lm,
+  Techreg_returns2.lm,
+  Techreg_returns3.lm
+)
+
+BIC(
+  Techreg_returns1.lm,
+  Techreg_returns2.lm,
+  Techreg_returns3.lm
+)
+
+
+
+bptest(Techreg_returns2.lm)
+
+library(car)
+
+vif(Techreg_returns2.lm)
+
+
+
+
+
+coeftest(
+  Techreg_returns2.lm,
+  vcov. = NeweyWest(
+    Techreg_returns2.lm,
+    lag = 4,
+    prewhite = FALSE
+  )
+)
+
+
+
+
+adf_inflation <- ur.df(
+  na.omit(Data_Quarterly_MT$inflation_yoy),
+  type = "drift",
+  lags = 8,
+  selectlags = "BIC"
+)
+
+summary(adf_inflation)
+
+
+
+## Stationarity of tech returns
+adf_returns <- ur.df(
+  na.omit(Data_Quarterly_MT$tech_return),
+  type = "drift",
+  lags = 8,
+  selectlags = "BIC"
+)
+
+summary(adf_returns)
+
+kpss.test(
+  na.omit(Data_Quarterly_MT$tech_return),
+  null = "Level",
+  lshort = FALSE
+)
+
+
+
+# Autocorrelation
+bgtest(Techreg_returns2.lm, order = 1)
+bgtest(Techreg_returns2.lm, order = 4)
+
+# Heteroskedasticity
+bptest(Techreg_returns2.lm)
+
+# Multicollinearity
+vif(Techreg_returns2.lm)
+
+# HAC robust standard errors
+coeftest(
+  Techreg_returns2.lm,
+  vcov. = NeweyWest(
+    Techreg_returns2.lm,
+    lag = 4,
+    prewhite = FALSE
+  )
+)
+
+
+
+Data_Quarterly_MT <- Data_Quarterly_MT %>%
+  mutate(
+    financials_return = (avg_financials / lag(avg_financials) - 1) * 100,
+    healthcare_return = (avg_healthcare / lag(avg_healthcare) - 1) * 100,
+    cd_return = (avg_consumer_discretionary / lag(avg_consumer_discretionary) - 1) * 100,
+    utilities_return = (avg_utilities / lag(avg_utilities) - 1) * 100,
+    industrials_return = (avg_industrials / lag(avg_industrials) - 1) * 100,
+    cs_return = (avg_consumer_staples / lag(avg_consumer_staples) - 1) * 100,
+    gold_return = (avg_gold_us_price / lag(avg_gold_us_price) - 1) * 100,
+    sandp_return = (avg_sandp_close / lag(avg_sandp_close) - 1) * 100,
+    bitcoin_return = (avg_bitcoin_close / lag(avg_bitcoin_close) - 1) * 100
+  )
+
+
+
+
+# PART 2: Regression Analysis
+
+# Stock market returns = B0 + B1(GDPgrowth) + B2(IR_change) + B3(Inflation_yoy) + B4(ER_change). Quarterly data
+
+## Tech
+Tech.lm <- lm(
+  tech_return ~ gdp_growth_rate +
+    ir_change + inflation_yoy + er_change,
+  data = Data_Quarterly_MT
+)
+
+summary(Tech.lm)
+
+
 ## Financials
-Financials.lm <- lm(formula = avg_financials ~ gdp_growth_rate + interest_rate_us + cpi + euro_dollar, data = Data_Quarterly_MT)
+Financials.lm <- lm(
+  financials_return ~ gdp_growth_rate +
+    ir_change + inflation_yoy + er_change,
+  data = Data_Quarterly_MT
+)
 
 summary(Financials.lm)
 
 
 ## Healthcare
-Healthcare.lm <- lm(formula = avg_healthcare ~ gdp_growth_rate + interest_rate_us + cpi + euro_dollar, data = Data_Quarterly_MT)
+Healthcare.lm <- lm(
+  healthcare_return ~ gdp_growth_rate +
+    ir_change + inflation_yoy + er_change,
+  data = Data_Quarterly_MT
+)
 
 summary(Healthcare.lm)
 
 
 ## Consumer discretionary
-CD.lm <- lm(formula = avg_consumer_discretionary ~ gdp_growth_rate + interest_rate_us + cpi + euro_dollar, data = Data_Quarterly_MT)
+CD.lm <- lm(
+  cd_return ~ gdp_growth_rate +
+    ir_change + inflation_yoy + er_change,
+  data = Data_Quarterly_MT
+)
 
 summary(CD.lm)
 
 
 ## Utilities
-Utilities.lm <- lm(formula = avg_utilities ~ gdp_growth_rate + interest_rate_us + cpi + euro_dollar, data = Data_Quarterly_MT)
+Utilities.lm <- lm(
+  utilities_return ~ gdp_growth_rate +
+    ir_change + inflation_yoy + er_change,
+  data = Data_Quarterly_MT
+)
 
 summary(Utilities.lm)
 
 
 ## Industrials
-Industrials.lm <- lm(formula = avg_industrials ~ gdp_growth_rate + interest_rate_us + cpi + euro_dollar, data = Data_Quarterly_MT)
+Industrials.lm <- lm(
+  industrials_return ~ gdp_growth_rate +
+    ir_change + inflation_yoy + er_change,
+  data = Data_Quarterly_MT
+)
 
 summary(Industrials.lm)
 
 
 ## Consumer staples
-CS.lm <- lm(formula = avg_consumer_staples ~ gdp_growth_rate + interest_rate_us + cpi + euro_dollar, data = Data_Quarterly_MT)
+CS.lm <- lm(
+  cs_return ~ gdp_growth_rate +
+    ir_change + inflation_yoy + er_change,
+  data = Data_Quarterly_MT
+)
 
 summary(CS.lm)
 
 
 ## Gold
-Gold.lm <- lm(formula = avg_gold_us_price ~ gdp_growth_rate + interest_rate_us + cpi + euro_dollar, data = Data_Quarterly_MT)
+Gold.lm <- lm(
+  gold_return ~ gdp_growth_rate +
+    ir_change + inflation_yoy + er_change,
+  data = Data_Quarterly_MT
+)
 
 summary(Gold.lm)
 
 
-## S&P500
-SandP.lm <- lm(formula = avg_sandp_close ~ gdp_growth_rate + interest_rate_us + cpi + euro_dollar, data = Data_Quarterly_MT)
+## S&P 500
+SandP.lm <- lm(
+  sandp_return ~ gdp_growth_rate +
+    ir_change + inflation_yoy + er_change,
+  data = Data_Quarterly_MT
+)
 
 summary(SandP.lm)
 
 
 ## Bitcoin
-Bitcoin.lm <- lm(formula = avg_bitcoin_close ~ gdp_growth_rate + interest_rate_us + cpi + euro_dollar, data = Data_Quarterly_MT)
+Bitcoin.lm <- lm(
+  bitcoin_return ~ gdp_growth_rate +
+    ir_change + inflation_yoy + er_change,
+  data = Data_Quarterly_MT
+)
 
 summary(Bitcoin.lm)
 
 
-# Can also generate GLM models, compare AICs, choose model with lowest one
+
+
+models <- list(
+  Tech = Tech.lm,
+  Financials = Financials.lm,
+  Healthcare = Healthcare.lm,
+  Consumer_Discretionary = CD.lm,
+  Utilities = Utilities.lm,
+  Industrials = Industrials.lm,
+  Consumer_Staples = CS.lm,
+  Gold = Gold.lm,
+  SP500 = SandP.lm,
+  Bitcoin = Bitcoin.lm
+)
 
 
 
+round(sapply(models, coef), 3)
 
-## TRY NEW MODEL: Stock market returns = B0 + B1(GDPgrowth) + B2(IRs) + B3(Inflation) + B4(ER) + B5(VIX). Quarterly data
-
-## Tech
-Techreg_5V.lm <- lm(formula = avg_technology ~ gdp_growth_rate + interest_rate_us + cpi + euro_dollar + avg_vix_close, data = Data_Quarterly_MT)
-
-summary(Techreg_5V.lm)
-
-## Financials
-Financials_5V.lm <- lm(formula = avg_financials ~ gdp_growth_rate + interest_rate_us + cpi + euro_dollar + avg_vix_close, data = Data_Quarterly_MT)
-
-summary(Financials_5V.lm)
-
-
-## Healthcare
-Healthcare_5V.lm <- lm(formula = avg_healthcare ~ gdp_growth_rate + interest_rate_us + cpi + euro_dollar + avg_vix_close, data = Data_Quarterly_MT)
-
-summary(Healthcare_5V.lm)
-
-
-## Consumer discretionary
-CD_5V.lm <- lm(formula = avg_consumer_discretionary ~ gdp_growth_rate + interest_rate_us + cpi + euro_dollar + avg_vix_close, data = Data_Quarterly_MT)
-
-summary(CD_5V.lm)
-
-
-## Utilities
-Utilities_5V.lm <- lm(formula = avg_utilities ~ gdp_growth_rate + interest_rate_us + cpi + euro_dollar + avg_vix_close, data = Data_Quarterly_MT)
-
-summary(Utilities_5V.lm)
-
-
-## Industrials
-Industrials_5V.lm <- lm(formula = avg_industrials ~ gdp_growth_rate + interest_rate_us + cpi + euro_dollar + avg_vix_close, data = Data_Quarterly_MT)
-
-summary(Industrials_5V.lm)
-
-
-## Consumer staples
-CS_5V.lm <- lm(formula = avg_consumer_staples ~ gdp_growth_rate + interest_rate_us + cpi + euro_dollar + avg_vix_close, data = Data_Quarterly_MT)
-
-summary(CS_5V.lm)
-
-
-## Gold
-Gold_5V.lm <- lm(formula = avg_gold_us_price ~ gdp_growth_rate + interest_rate_us + cpi + euro_dollar + avg_vix_close, data = Data_Quarterly_MT)
-
-summary(Gold_5V.lm)
-
-
-## S&P500
-SandP_5V.lm <- lm(formula = avg_sandp_close ~ gdp_growth_rate + interest_rate_us + cpi + euro_dollar + avg_vix_close, data = Data_Quarterly_MT)
-
-summary(SandP_5V.lm)
-
-
-## Bitcoin
-Bitcoin_5V.lm <- lm(formula = avg_bitcoin_close ~ gdp_growth_rate + interest_rate_us + cpi + euro_dollar + avg_vix_close, data = Data_Quarterly_MT)
-
-summary(Bitcoin_5V.lm)
-
-
-
-
-# Extract R-squared and Adjusted R-squared
-cat("\nTechreg.lm R-squared:", summary(Techreg.lm)$r.squared, 
-    "Adjusted R-squared:", summary(Techreg.lm)$adj.r.squared)
-
-cat("\nTechreg_5V.lm R-squared:", summary(Techreg_5V.lm)$r.squared, 
-    "Adjusted R-squared:", summary(Techreg_5V.lm)$adj.r.squared)
-
-# Extract AIC and BIC
-cat("\nTechreg.lm AIC:", AIC(Techreg.lm), "BIC:", BIC(Techreg.lm))
-cat("\nTechreg_5V.lm AIC:", AIC(Techreg_5V.lm), "BIC:", BIC(Techreg_5V.lm)) # 5 variables better R squared
-
-
-vif(Techreg_5V.lm)
 
 
 
