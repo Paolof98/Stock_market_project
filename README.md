@@ -111,10 +111,10 @@ The regression model I used to analyse relationships between the stock market an
 
 We can interpret the regression coefficients with the following:
 
-* A positive relationship between the GDP growth rate and the specified sector of the stock market (beta 1 > 0) means that the stock market sector is procyclical: as the GDP growth increases, so does the price of the stock market indices in that sector. A negative relationship between the GDP growth rate and the specified sector of the stock market (beta 1 < 0) means that the stock market sector is anticyclical: as the GDP growth increases, the price of the stock market indices in that sector decreases. The stock market sector is acyclical if beta 1 = 0
-* A positive relationship between the CPI and the stock market price (beta 2 > 0) can signify that stocks act as a hedge against inflation, a negative relationship (beta 2 < 0) can highlight the fact that expected future earnings are less desirable, so stock prices decrease
-* A negative relationship between the euro/dollar exchange rate and the stock market price (beta 3 < 0) can illustrate a substitution effect between euros and stock indices
-* A positive relationship between the price of gold and the price of stocks (beta 4 > 0) can signify that there is syncronised growth between gold and stock indices, which could be due to inflationary pressures, a negative relationship (beta 4 > 0) could demonstrate a substitution effect between stocks and gold, as gold could be considered a safe asset: if stock prices fall, then gold could be seen as a store of value
+* GDP growth: A positive coefficient suggests procyclical behaviour, whereby stronger economic growth is associated with higher asset returns. Differences in coefficient estimates across sectors provide insights into their relative sensitivity to the business cycle.
+* Interest rate changes: Rising interest rates may reduce asset valuations through higher discount rates and financing costs. However, positive coefficients may reflect monetary policy endogeneity, as interest rates often rise in response to stronger economic conditions.
+* Inflation: Higher inflation may negatively affect equity returns through declining household purchasing power, rising operating costs and expectations of monetary tightening. The relationship may vary depending on sectoral characteristics.
+* Exchange rate movements: Dollar depreciation may benefit internationally exposed US companies by improving export competitiveness and increasing the dollar value of overseas earnings.
 
 The findings of the regression models are summarised in the following table. The numbers represent the coefficient estimates of the OLS models:
 
