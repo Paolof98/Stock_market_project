@@ -118,7 +118,7 @@ We can interpret the regression coefficients with the following:
 
 The findings of the regression models are summarised in the following table. The numbers represent the coefficient estimates of the OLS models:
 
-![](Regression%20models%20results.jpg)
+![](Coefficients%20table.jpg)
 
 
 We can interpret results with the following:
