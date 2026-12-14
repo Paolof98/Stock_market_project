@@ -1,4 +1,4 @@
-# Analysing and forecasting stock market returns
+# US Equity Markets: Macroeconomic Drivers and Forecasting Models
 ## Project for the Data Analytics bootcamp at the Curious Lounge Academy
 
 Paolo Ferraro, 
